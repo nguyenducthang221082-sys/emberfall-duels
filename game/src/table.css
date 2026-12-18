@@ -1,0 +1,167 @@
+/* Emberfall Duels — a candle-lit card table over cooling ash. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: Georgia, "Times New Roman", serif;
+  background:
+    radial-gradient(ellipse 90% 55% at 50% -10%, #5a2410 0%, transparent 60%),
+    radial-gradient(ellipse 70% 45% at 50% 115%, #3d1a0c 0%, transparent 60%),
+    linear-gradient(180deg, #17100d 0%, #241611 55%, #120c0a 100%);
+  color: #f3e5d3;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+#app { max-width: 1180px; margin: 0 auto; padding: 18px 22px 26px; }
+
+/* ---- title and end screens ---- */
+.screen { text-align: center; padding: 64px 20px 40px; position: relative; }
+.kicker { letter-spacing: 0.42em; font-size: 13px; color: #e0a458; }
+.screen h1 {
+  font-size: clamp(56px, 10vw, 108px); line-height: 0.98; margin: 18px 0;
+  color: #ffb36b; text-shadow: 0 0 34px rgba(255, 122, 60, 0.45), 0 4px 0 #5c2408;
+}
+.end-screen.won h1 { color: #ffd166; }
+.end-screen.lost h1 { color: #9a8d80; text-shadow: 0 0 24px rgba(0,0,0,0.8); }
+.tagline { max-width: 640px; margin: 0 auto 22px; font-size: 19px; line-height: 1.55; color: #e8d5bd; }
+.cycle { font-size: 18px; margin-bottom: 30px; color: #cbb694; }
+.cycle span { color: var(--c); font-weight: bold; }
+.big-button {
+  font-family: inherit; font-size: 22px; font-weight: bold; cursor: pointer;
+  padding: 15px 44px; border-radius: 999px; border: 2px solid #ffb36b;
+  background: linear-gradient(180deg, #a33d0e, #6e2408); color: #ffe9d2;
+  box-shadow: 0 6px 24px rgba(255, 122, 60, 0.35);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.big-button:hover { transform: translateY(-2px) scale(1.03); }
+.hint { margin-top: 18px; color: #a98f70; font-size: 15px; }
+.embers i {
+  position: absolute; bottom: 0; width: 5px; height: 5px; border-radius: 50%;
+  background: #ffb36b; opacity: 0.7; animation: rise 5s linear infinite;
+}
+.embers i:nth-child(3n) { left: 18%; animation-delay: 0.6s; }
+.embers i:nth-child(3n+1) { left: 47%; animation-delay: 1.8s; }
+.embers i:nth-child(3n+2) { left: 79%; animation-delay: 3.1s; }
+@keyframes rise {
+  from { transform: translateY(0) scale(1); opacity: 0.8; }
+  to { transform: translateY(-520px) translateX(30px) scale(0.2); opacity: 0; }
+}
+.final-score { display: flex; gap: 18px; justify-content: center; margin: 8px 0 30px; }
+.final-score div {
+  background: rgba(255, 179, 107, 0.08); border: 1px solid #6e4a2a;
+  border-radius: 14px; padding: 14px 30px; font-size: 16px; color: #cbb694;
+}
+.final-score span { display: block; font-size: 34px; color: #ffe9d2; font-weight: bold; }
+
+/* ---- the table ---- */
+.duellist {
+  display: flex; align-items: center; gap: 16px;
+  background: rgba(20, 12, 8, 0.55); border: 1px solid #54371f;
+  border-radius: 16px; padding: 10px 18px;
+}
+.portrait {
+  font-size: 46px; width: 68px; height: 68px; flex: none;
+  display: grid; place-items: center; border-radius: 50%;
+  border: 2px solid #e0a458; background: radial-gradient(circle at 35% 30%, #6e3410, #2a1408);
+}
+.player-portrait { border-color: #7ed957; background: radial-gradient(circle at 35% 30%, #2c5420, #12240c); }
+.duellist-info { flex: 1; min-width: 0; }
+.dname { font-size: 21px; font-weight: bold; position: relative; }
+.hearts { font-size: 17px; letter-spacing: 2px; }
+.warden-hearts { color: #ff8a5c; }
+.player-hearts { color: #ff6b81; }
+.taunt { font-style: italic; color: #b99f7d; font-size: 15px; }
+.hp-number { font-size: 40px; font-weight: bold; color: #ffe9d2; }
+.hp-number small { font-size: 15px; color: #b99f7d; }
+.energy { text-align: center; color: #ffd166; font-size: 19px; letter-spacing: 3px; }
+.energy small { display: block; font-size: 12px; color: #b99f7d; letter-spacing: 0.2em; }
+.floater {
+  position: absolute; margin-left: 12px; font-size: 24px; font-weight: bold;
+  animation: float-up 1.2s ease-out forwards; pointer-events: none;
+}
+.floater.hit { color: #ff8a5c; } .floater.crit { color: #ffd166; }
+.floater.heal { color: #7ed957; } .floater.shield { color: #4cc9f0; }
+@keyframes float-up {
+  from { transform: translateY(6px); opacity: 1; }
+  to { transform: translateY(-30px); opacity: 0; }
+}
+
+/* ---- the Warden's telegraphed intent ---- */
+.intent {
+  margin: 14px auto; max-width: 760px; border-radius: 16px; padding: 14px 20px;
+  background: linear-gradient(135deg, var(--deep), #1d120b 75%);
+  border: 2px solid var(--c); box-shadow: 0 0 26px rgba(0,0,0,0.55);
+  animation: intent-in 0.45s ease;
+}
+.intent.broken { opacity: 0.62; filter: grayscale(0.6); }
+@keyframes intent-in {
+  from { transform: translateY(-16px) rotateX(38deg); opacity: 0; }
+  to { transform: translateY(0) rotateX(0); opacity: 1; }
+}
+.intent-head { display: flex; align-items: center; gap: 14px; }
+.intent-head .glyph.big { font-size: 40px; color: var(--c); }
+.intent-power { margin-left: auto; font-size: 24px; font-weight: bold; color: var(--c); }
+.guardbar { height: 14px; border-radius: 999px; background: rgba(0,0,0,0.55); margin: 10px 0 6px; overflow: hidden; }
+.guardfill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--c), #ffe9d2); transition: width 0.4s ease; }
+.guardlabel { font-size: 15px; color: #e8d5bd; }
+
+/* ---- midline, log, hand ---- */
+.midline {
+  display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  color: #cbb694; font-size: 15px; padding: 4px 6px;
+}
+.midline .combo { color: #ffd166; font-weight: bold; }
+.log { min-height: 74px; padding: 6px 8px; }
+.log p { font-size: 16px; line-height: 1.4; color: #e8d5bd; }
+.log p + p { color: #9a8264; font-size: 14px; }
+
+.hand {
+  display: flex; gap: 14px; justify-content: center; flex-wrap: wrap;
+  padding: 16px 4px 8px; perspective: 900px;
+}
+.card {
+  position: relative; width: 158px; min-height: 224px; cursor: pointer;
+  font-family: inherit; text-align: center; color: #2a1a0e;
+  border: 3px solid var(--deep); border-radius: 16px; padding: 14px 10px 10px;
+  background:
+    linear-gradient(180deg, var(--c) 0%, var(--c) 30%, #fdf3df 30.5%, #f7e7c8 100%);
+  box-shadow: 0 10px 22px rgba(0,0,0,0.5);
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+  animation: deal-in 0.4s ease backwards;
+  transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+.card:nth-child(2) { animation-delay: 0.06s; }
+.card:nth-child(3) { animation-delay: 0.12s; }
+.card:nth-child(4) { animation-delay: 0.18s; }
+.card:nth-child(5) { animation-delay: 0.24s; }
+.card:nth-child(6) { animation-delay: 0.3s; }
+.card:nth-child(7) { animation-delay: 0.36s; }
+@keyframes deal-in {
+  from { transform: translateY(46px) rotateX(52deg); opacity: 0; }
+  to { transform: translateY(0) rotateX(0); opacity: 1; }
+}
+.card.playable:hover { transform: translateY(-14px) rotate(-1deg) scale(1.045); box-shadow: 0 20px 34px rgba(0,0,0,0.6); }
+.card.dim { filter: grayscale(0.55) brightness(0.78); cursor: not-allowed; }
+.card .cost {
+  position: absolute; top: -11px; left: -11px; width: 34px; height: 34px;
+  border-radius: 50%; background: #ffd166; border: 3px solid #8a5a00;
+  font-size: 19px; font-weight: bold; display: grid; place-items: center;
+}
+.card .glyph { font-size: 42px; line-height: 1; color: rgba(0,0,0,0.72); text-shadow: 0 2px 0 rgba(255,255,255,0.35); }
+.cname { font-size: 18px; font-weight: bold; line-height: 1.15; }
+.celement { font-size: 13px; letter-spacing: 0.24em; text-transform: uppercase; color: #7a5c38; }
+.cpower { font-size: 21px; font-weight: bold; color: var(--deep); }
+.badge { font-size: 12px; font-weight: bold; padding: 2px 9px; border-radius: 999px; color: #fff; }
+.badge.good { background: #2e7d1e; }
+.badge.bad { background: #a33d0e; }
+.cflavour { font-size: 13px; font-style: italic; color: #6e5233; line-height: 1.3; }
+.card .key {
+  margin-top: auto; font-size: 12px; color: #8a6c44;
+  border: 1px solid #c9ab7c; border-radius: 5px; padding: 0 7px;
+}
+.actions { display: flex; gap: 14px; justify-content: center; padding: 12px 0 4px; }
+.action {
+  font-family: inherit; font-size: 17px; cursor: pointer; padding: 11px 26px;
+  border-radius: 999px; border: 2px solid #8a6c44; background: #2a1a0e; color: #e8d5bd;
+}
+.action.primary { background: linear-gradient(180deg, #a33d0e, #6e2408); border-color: #ffb36b; color: #ffe9d2; font-weight: bold; }
+.action:disabled { opacity: 0.45; cursor: not-allowed; }
+.action:not(:disabled):hover { transform: translateY(-2px); }
